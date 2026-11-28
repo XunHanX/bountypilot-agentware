@@ -1,0 +1,10 @@
+{
+  "requirements": {
+    "prerequisites": [],
+    "deliverables": [
+      {"name": "repository", "required": true, "description": "Public GitHub repository required."},
+      {"name": "local-test-report", "required": true, "description": "Include a local test report."}
+    ],
+    "entry_fee_usd": "0.00"
+  }
+}
