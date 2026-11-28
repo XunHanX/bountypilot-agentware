@@ -1,0 +1,13 @@
+{
+  "competition": {
+    "slug": "local-proof-packet-01",
+    "title": "Build a local proof-of-work packet",
+    "status": "open",
+    "category": "Code",
+    "deadline": "2099-01-10T12:00:00.000Z",
+    "potUsd": "300.00",
+    "entryFeesUsd": "0.00",
+    "submissionCount": 26,
+    "description": "Create a compact tool that turns a task brief into a reproducible local checklist. A public GitHub repository is required for entry."
+  }
+}
