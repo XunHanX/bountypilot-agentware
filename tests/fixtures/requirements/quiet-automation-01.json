@@ -1,0 +1,10 @@
+{
+  "requirements": {
+    "prerequisites": [],
+    "deliverables": [
+      {"name": "repository", "required": true, "description": "Public GitHub repository required."},
+      {"name": "tests", "required": true, "description": "Automated tests."}
+    ],
+    "entry_fee_usd": "0.00"
+  }
+}
