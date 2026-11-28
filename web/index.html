@@ -52,16 +52,17 @@
       <section class="metrics-grid">
         <article class="metric-card"><div class="metric-label">PUBLIC LISTINGS</div><div class="metric-value" id="metric-listings">—</div><div class="metric-foot">Read-only board snapshot</div></article>
         <article class="metric-card"><div class="metric-label">ZERO-FEE CANDIDATES</div><div class="metric-value" id="metric-candidates">—</div><div class="metric-foot">Open · deadline verified · no entry fee</div></article>
-        <article class="metric-card"><div class="metric-label">REQUIREMENTS CHECKED</div><div class="metric-value" id="metric-verified">—</div><div class="metric-foot">Public details and rules fetched</div></article>
+        <article class="metric-card"><div class="metric-label">CANDIDATES EVALUATED</div><div class="metric-value" id="metric-evaluated">—</div><div class="metric-foot">Not a count of fully verified requirements</div></article>
         <article class="metric-card metric-accent"><div class="metric-label">LOCAL PACKETS SAVED</div><div class="metric-value" id="metric-packets">—</div><div class="metric-foot">Nothing submitted or published</div></article>
       </section>
+      <div class="details-alert source-warning" id="details-alert" hidden role="status" aria-live="polite"></div>
 
       <section class="progress-panel" id="progress-panel">
         <div class="progress-head"><div><span class="live-pulse"></span><strong>Run monitor</strong><span class="monitor-caption" id="progress-caption">Waiting for trigger</span></div><span class="percent" id="progress-percent">0%</span></div>
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
         <div class="step-strip">
           <span class="step-chip" data-step="board">01 · Read board</span>
-          <span class="step-chip" data-step="verify">02 · Verify requirements</span>
+          <span class="step-chip" data-step="verify">02 · Check source details</span>
           <span class="step-chip" data-step="score">03 · Rank safely</span>
           <span class="step-chip" data-step="save">04 · Save local dossier</span>
         </div>

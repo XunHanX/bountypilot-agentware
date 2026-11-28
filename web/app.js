@@ -44,6 +44,12 @@ function renderCards(items) {
     meta.append(make("span", "meta-pill", `Due ${fmtTime(item.deadline)}`));
     card.append(meta);
 
+    if (item.requirements_data_received) {
+      card.append(make("div", "human-gate", "Requirements response received; review the source brief and approval gates before acting."));
+    } else {
+      card.append(make("div", "source-warning", "DETAILS INCOMPLETE · no usable requirements response; review the original public brief before relying on this."));
+    }
+
     const score = make("div", "score-line");
     const bar = make("div", "score-bar");
     const fill = make("span");
@@ -120,15 +126,27 @@ function render(state) {
 
   const result = state.result;
   if (result) {
+    const recommendations = result.recommendations || [];
+    const warningCount = (state.events || []).filter((event) => event.type === "source_warning").length;
+    const evaluatedCount = result.evaluated_count ?? result.eligible_count ?? recommendations.length;
+    const incompleteCount = result.requirements_data_missing_count ?? recommendations.filter((item) => !item.requirements_data_received).length;
+    const detailsAlert = $("details-alert");
     setText("metric-listings", result.board_count ?? "—");
     setText("metric-candidates", result.eligible_count ?? "—");
-    setText("metric-verified", result.verified_count ?? "—");
-    setText("metric-packets", result.recommendations?.length ?? 0);
-    setText("opportunity-count", result.recommendations?.length ?? 0);
-    renderCards(result.recommendations || []);
+    setText("metric-evaluated", evaluatedCount);
+    setText("metric-packets", recommendations.length);
+    setText("opportunity-count", recommendations.length);
+    if (warningCount > 0 || incompleteCount > 0) {
+      detailsAlert.hidden = false;
+      detailsAlert.textContent = `Details incomplete: ${warningCount} source warning(s); ${incompleteCount} of ${evaluatedCount} evaluated candidate(s) lacked usable requirements data. Check the trace and review each public brief before relying on the shortlist.`;
+    } else {
+      detailsAlert.hidden = true;
+      detailsAlert.textContent = "";
+    }
+    renderCards(recommendations);
     $("open-dossier").disabled = false;
-    setText("decision-copy", result.recommendations?.length
-      ? `${result.verified_count} opportunity requirements were checked. The top score is a triage heuristic only; every public, credential, or money step remains blocked pending human review.`
+    setText("decision-copy", recommendations.length
+      ? `${evaluatedCount} shortlisted candidates were evaluated; requirements data was available for ${result.requirements_data_received_count ?? recommendations.filter((item) => item.requirements_data_received).length}. Missing or failed source responses are flagged above. Scores are triage heuristics only; every public, credential, or money step remains blocked pending human review.`
       : "No listing passed all checks. The agent stopped without submitting anything.");
   }
   renderTrace(state.events || []);
