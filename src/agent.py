@@ -132,7 +132,7 @@ def score_opportunity(
     if any(term in requirements_text + description_text for term in ("transcript", "recording", "freebuff")):
         human_gates.append("Session-recording or named-tool requirement needs human review")
     if not requirements:
-        human_gates.append("Full requirements were not verified; review before acting")
+        human_gates.append("Details incomplete: no usable requirements response was received; review the public brief before relying on this candidate")
 
     if source_flags:
         reasons.append("Untrusted source text contains instruction-like language; it was treated as data")
@@ -177,7 +177,7 @@ def score_opportunity(
         "reasons": reasons,
         "untrusted_flags": source_flags,
         "source_url": f"https://make.fun/bounty/{urllib.parse.quote(slug, safe='-')}" if slug else "https://make.fun/bounties",
-        "requirements_verified": bool(requirements),
+        "requirements_data_received": bool(requirements),
         "summary": str(item.get("description") or "")[:700],
     }
 
@@ -342,7 +342,7 @@ class ScoutAgent:
                 if not slug or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for ch in slug):
                     rejected.append({"title": str(listing.get("title", "Untitled")), "blockers": ["invalid source identifier"]})
                     continue
-                self._emit("step", step=f"Verifying requirements: {listing.get('title', slug)}", progress=1 + index / total)
+                self._emit("step", step=f"Fetching source details and requirements: {listing.get('title', slug)}", progress=1 + index / total)
                 detail_data: dict[str, Any] = {}
                 requirement_data: dict[str, Any] = {}
                 try:
@@ -358,7 +358,7 @@ class ScoutAgent:
                 if not isinstance(detail, dict):
                     detail = {}
                 if not isinstance(requirements, dict):
-                    requirements = {"raw": requirements}
+                    requirements = {"raw": requirements} if requirements else {}
                 combined = {**listing, **detail}
                 result = score_opportunity(combined, now, requirements=requirements)
                 if result["eligible_for_local_prep"]:
@@ -385,7 +385,10 @@ class ScoutAgent:
                 "source": "https://make.fun/api/competitions?status=open&limit=50" if self.mode == "live" else "local demo fixtures (not live data)",
                 "board_count": len(raw_items),
                 "eligible_count": len(screened),
-                "verified_count": len(evaluated),
+                "evaluated_count": len(evaluated),
+                "requirements_data_received_count": sum(bool(item.get("requirements_data_received")) for item in evaluated),
+                "requirements_data_missing_count": sum(not bool(item.get("requirements_data_received")) for item in evaluated),
+                "source_warning_count": sum(event.get("type") == "source_warning" for event in self.events),
                 "rejected_count": len(rejected),
                 "recommendations": evaluated[:5],
                 "rejected_examples": rejected[:12],
@@ -420,7 +423,7 @@ class ScoutAgent:
             f"- Run: `{dossier['run_id']}`",
             f"- Mode: **{dossier['mode']}**" + (" (sample data; not live)" if dossier["mode"] == "demo" else ""),
             f"- Source: {dossier['source']}",
-            f"- Public listings: {dossier['board_count']} · passed basic filters: {dossier['eligible_count']} · requirements verified: {dossier['verified_count']}",
+            f"- Public listings: {dossier['board_count']} · passed basic filters: {dossier['eligible_count']} · candidates evaluated: {dossier['evaluated_count']} · requirements data received: {dossier['requirements_data_received_count']} · details incomplete: {dossier['requirements_data_missing_count']} · source warnings: {dossier['source_warning_count']}",
             "",
             "> A ranking heuristic is not a probability of winning, guaranteed income, or financial advice.",
             "",
@@ -437,6 +440,10 @@ class ScoutAgent:
                 f"- Public page: {item['source_url']}",
                 "- State: **local preparation only**",
             ]
+            if item.get("requirements_data_received"):
+                lines.append("- Requirements status: **Public requirements data received; manually review the original brief and all approval gates.**")
+            else:
+                lines.append("- Requirements status: **DETAILS INCOMPLETE — no usable requirements response; review the original public brief before relying on this candidate.**")
             if item["human_gates"]:
                 lines += ["- Approval/review gates:", *[f"  - {gate}" for gate in item["human_gates"]]]
             if item["untrusted_flags"]:
