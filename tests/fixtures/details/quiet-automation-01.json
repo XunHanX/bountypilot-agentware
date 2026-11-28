@@ -1,0 +1,13 @@
+{
+  "competition": {
+    "slug": "quiet-automation-01",
+    "title": "Automate a quiet weekly review",
+    "status": "open",
+    "category": "Automation",
+    "deadline": "2099-01-14T12:00:00.000Z",
+    "potUsd": "120.00",
+    "entryFeesUsd": "0.00",
+    "submissionCount": 4,
+    "description": "Build a small automation with clear tests and a local audit trail. Public GitHub repository required."
+  }
+}
