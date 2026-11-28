@@ -29,6 +29,16 @@ class BountyPilotTests(unittest.TestCase):
         self.assertFalse(paid["eligible_for_local_prep"])
         self.assertEqual(paid["score"], 0)
 
+    def test_missing_requirements_are_not_marked_as_received(self):
+        item = {
+            "slug": "missing-rules", "title": "Local test", "status": "open", "category": "Code",
+            "deadline": "2026-12-15T00:00:00Z", "potUsd": "100", "entryFeesUsd": "0",
+        }
+        result = score_opportunity(item, self.now, requirements={})
+        self.assertTrue(result["eligible_for_local_prep"])
+        self.assertFalse(result["requirements_data_received"])
+        self.assertTrue(any("Details incomplete" in gate for gate in result["human_gates"]))
+
     def test_rejects_expired_and_trading(self):
         shared = {"status":"open", "deadline":"2026-12-10T00:00:00Z", "potUsd":"300", "entryFeesUsd":"0"}
         expired = score_opportunity({**shared, "slug":"old", "category":"Code", "deadline":"2026-11-27T00:00:00Z"}, self.now)
@@ -55,7 +65,11 @@ class BountyPilotTests(unittest.TestCase):
             result = ScoutAgent(mode="demo", data_dir=Path(temp), on_event=events.append).run()
             self.assertEqual(result["status"], "completed")
             dossier = result["dossier"]
-            self.assertGreaterEqual(dossier["verified_count"], 1)
+            self.assertGreaterEqual(dossier["evaluated_count"], 1)
+            self.assertEqual(
+                dossier["requirements_data_received_count"] + dossier["requirements_data_missing_count"],
+                dossier["evaluated_count"],
+            )
             self.assertTrue(all(item["local_only"] for item in dossier["recommendations"]))
             self.assertTrue(any(item["human_gates"] for item in dossier["recommendations"]))
             self.assertTrue((Path(temp) / "runs" / dossier["run_id"] / "dossier.md").is_file())
