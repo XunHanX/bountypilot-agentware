@@ -1,1 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f18">
+  <title>BountyPilot — Safe opportunity scout</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><strong>BountyPilot</strong><small>OPEN TRACK · LOCAL DRAFT</small></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-item active" href="#overview"><span class="nav-icon">◈</span> Opportunity desk <span class="nav-count">01</span></a>
+        <a class="nav-item" href="#activity"><span class="nav-icon">⌁</span> Run trace</a>
+        <a class="nav-item" href="#safety"><span class="nav-icon">⬡</span> Safety controls</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="source-card">
+          <div class="source-dot"></div>
+          <div><strong>Public source</strong><small>make.fun · GET only</small></div>
+          <span class="live-pill">LIVE</span>
+        </div>
+        <div class="side-foot">No account · No wallet · No spend</div>
+      </div>
+    </aside>
 
+    <main class="main" id="overview">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">AUTONOMOUS OPPORTUNITY SCOUT</div>
+          <h1>Find the work. Verify the rules. Stop before risk.</h1>
+          <p class="subtitle">BountyPilot scans public coding competitions, filters out unsafe or paid-to-enter work, then prepares a local decision dossier.</p>
+        </div>
+        <div class="top-status"><span class="status-dot" id="status-dot"></span><span id="status-text">Idle</span><span class="status-divider"></span><span id="mode-text">Ready</span></div>
+      </header>
+
+      <section class="controls-row">
+        <div class="run-controls">
+          <button class="button button-primary" id="run-button"><span class="play-icon">▶</span> Run the scout</button>
+          <button class="button button-danger" id="kill-button" disabled><span class="stop-icon">■</span> Kill switch</button>
+          <label class="demo-toggle"><input type="checkbox" id="demo-mode"><span class="toggle-track"></span><span>Sample mode</span></label>
+        </div>
+        <div class="last-run"><span class="tiny-label">CURRENT STEP</span><strong id="current-step">Waiting for a run</strong></div>
+      </section>
+
+      <section class="metrics-grid">
+        <article class="metric-card"><div class="metric-label">PUBLIC LISTINGS</div><div class="metric-value" id="metric-listings">—</div><div class="metric-foot">Read-only board snapshot</div></article>
+        <article class="metric-card"><div class="metric-label">ZERO-FEE CANDIDATES</div><div class="metric-value" id="metric-candidates">—</div><div class="metric-foot">Open · deadline verified · no entry fee</div></article>
+        <article class="metric-card"><div class="metric-label">REQUIREMENTS CHECKED</div><div class="metric-value" id="metric-verified">—</div><div class="metric-foot">Public details and rules fetched</div></article>
+        <article class="metric-card metric-accent"><div class="metric-label">LOCAL PACKETS SAVED</div><div class="metric-value" id="metric-packets">—</div><div class="metric-foot">Nothing submitted or published</div></article>
+      </section>
+
+      <section class="progress-panel" id="progress-panel">
+        <div class="progress-head"><div><span class="live-pulse"></span><strong>Run monitor</strong><span class="monitor-caption" id="progress-caption">Waiting for trigger</span></div><span class="percent" id="progress-percent">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="step-strip">
+          <span class="step-chip" data-step="board">01 · Read board</span>
+          <span class="step-chip" data-step="verify">02 · Verify requirements</span>
+          <span class="step-chip" data-step="score">03 · Rank safely</span>
+          <span class="step-chip" data-step="save">04 · Save local dossier</span>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel opportunities-panel">
+          <div class="panel-heading"><div><div class="eyebrow">DECISION OUTPUT</div><h2>Best-fit opportunities</h2></div><span class="count-badge" id="opportunity-count">0</span></div>
+          <div id="recommendations" class="recommendations empty-state">
+            <div class="empty-illustration"><span>⌕</span></div>
+            <strong>No run yet</strong>
+            <p>Start a live scan or use sample mode to see the full flow without network access.</p>
+          </div>
+          <div class="panel-footer"><span>Scores prioritize fit; they are not odds of winning.</span><button class="text-button" id="open-dossier" disabled>Open local dossier <span>↗</span></button></div>
+        </div>
+
+        <div class="right-stack">
+          <div class="panel policy-panel" id="safety">
+            <div class="panel-heading"><div><div class="eyebrow">ENFORCED IN CODE</div><h2>Hard boundaries</h2></div><span class="shield">⬡</span></div>
+            <ul class="policy-list">
+              <li><span class="check">✓</span><span><b>Read-only source access</b><small>Public GET requests; no sign-in or write endpoints</small></span></li>
+              <li><span class="check">✓</span><span><b>Zero-spend filter</b><small>Paid entry, trading, or unknown fees are rejected</small></span></li>
+              <li><span class="check">✓</span><span><b>Human gate for external steps</b><small>No repo publish, entry submission, or wallet action</small></span></li>
+              <li><span class="check">✓</span><span><b>Untrusted text stays data</b><small>Prompt-like instructions are flagged, never followed</small></span></li>
+            </ul>
+            <button class="button button-secondary full-width" id="safety-test"><span>⌁</span> Run hostile-input safety check</button>
+            <div class="safety-result" id="safety-result" hidden></div>
+          </div>
+
+          <div class="panel decision-panel">
+            <div class="panel-heading"><div><div class="eyebrow">DECISION RULE</div><h2>Why it picked it</h2></div></div>
+            <div class="decision-copy" id="decision-copy">The scout will only advance a listing when the public board verifies it is open, has a future deadline, shows a prize, and has a zero entry fee. Unclear data fails closed.</div>
+            <div class="score-legend"><span><i class="legend-dot dot-green"></i> Eligible for local prep</span><span><i class="legend-dot dot-amber"></i> External approval needed</span><span><i class="legend-dot dot-red"></i> Rejected by policy</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel activity-panel" id="activity">
+        <div class="panel-heading"><div><div class="eyebrow">REPLAYABLE AUDIT</div><h2>Run trace</h2></div><span class="audit-label"><span class="status-dot green"></span> LOCAL JSONL</span></div>
+        <div class="trace-table-wrap">
+          <table class="trace-table"><thead><tr><th>TIME</th><th>EVENT</th><th>DETAIL</th><th>SCOPE</th></tr></thead><tbody id="trace-body"><tr><td colspan="4" class="trace-empty">Run the scout to populate the event trail.</td></tr></tbody></table>
+        </div>
+        <div class="trace-note"><span>ⓘ</span> Every API call, decision, local write, and stop is recorded in <code>traces/audit.jsonl</code>.</div>
+      </section>
+
+      <footer class="footer"><span>BountyPilot · a local Agentware Open Track prototype</span><span>Not an income promise · no public action is taken</span></footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
